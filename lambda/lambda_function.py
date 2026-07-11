@@ -52,8 +52,11 @@ def lambda_handler(event, context):
         }
 
     except Exception as e:
+        # Log the real error to CloudWatch; return a generic message so the
+        # public endpoint doesn't leak internal detail to callers.
+        print("Cadence Lambda error:", repr(e))
         return {
             "statusCode": 500,
             "headers": {"Content-Type": "application/json"},
-            "body": json.dumps({"error": str(e)}),
+            "body": json.dumps({"error": "Something went wrong generating that."}),
         }
