@@ -101,7 +101,7 @@ const { useState } = React;
    │  PASTE YOUR LAMBDA FUNCTION URL BETWEEN THE QUOTES BELOW.     │
    │  It looks like: https://xxxxx.lambda-url.us-east-1.on.aws/    │
    └──────────────────────────────────────────────────────────────┘ */
-const FUNCTION_URL = "PASTE_YOUR_LAMBDA_FUNCTION_URL_HERE";
+const FUNCTION_URL = "https://57hmc4ijrmat63glgnzncff4cm0iiaej.lambda-url.us-east-1.on.aws/";
 
 async function callModel(messages, system) {
   const res = await fetch(FUNCTION_URL, {
