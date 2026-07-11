@@ -2,9 +2,11 @@
 
 **Write in your own voice.** Cadence learns the rhythm of how you write, then drafts your emails and messages so they sound like *you* — not like generic AI.
 
+**Why I built it.** I kept reaching for AI to draft emails and then rewriting almost every line, because the output never sounded like me. So I flipped it around: Cadence learns my actual voice first, which means the draft comes back sounding like something I'd write — and I actually save the time instead of spending it on cleanup.
+
 > Built for the AWS "Build a Productivity App" Weekend Challenge, running on AWS Free Tier: Amazon Bedrock + AWS Lambda + AWS Amplify.
 
-**Live demo:** _add your Amplify URL here_ → `https://…amplifyapp.com`
+**Status:** Backend (AWS Lambda + Amazon Bedrock Nova Lite) is deployed and verified in us-east-1 — direct invocations return live drafts. The front end is hosted on AWS Amplify; the public demo endpoint is currently pending AWS new-account activation (unauthenticated Lambda Function URLs are held during provisioning), so the browser demo isn't live yet.
 
 ---
 
