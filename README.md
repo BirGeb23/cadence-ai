@@ -6,7 +6,7 @@
 
 > Built for the AWS "Build a Productivity App" Weekend Challenge, running on AWS Free Tier: Amazon Bedrock + AWS Lambda + AWS Amplify.
 
-**Status:** Backend (AWS Lambda + Amazon Bedrock Nova Lite) is deployed and verified in us-east-1 — direct invocations return live drafts. The front end is hosted on AWS Amplify; the public demo endpoint is currently pending AWS new-account activation (unauthenticated Lambda Function URLs are held during provisioning), so the browser demo isn't live yet.
+**Live demo:** https://staging.d35qwhkzb8tnew.amplifyapp.com
 
 ---
 
@@ -55,6 +55,24 @@ Amazon Bedrock — Nova Lite   (us-east-1, on-demand)
        "Statement": [{ "Effect": "Allow", "Action": ["bedrock:InvokeModel"], "Resource": "*" }] }
      ```
    - Create a **Function URL** (Auth type: NONE) with CORS: allow origin `*`, headers `content-type`, methods `POST`. Copy the URL.
+   - **Grant public invoke access.** Function URLs created after **October 2025** need **two** resource-based permissions, not one — `lambda:InvokeFunctionUrl` *and* `lambda:InvokeFunction` (the latter scoped with `--invoked-via-function-url`). With only the first, the URL returns **`403 Forbidden`** even though the config looks correct. Add both:
+     ```bash
+     # 1) allow the public URL itself
+     aws lambda add-permission --function-name cadence-draft \
+       --statement-id FunctionURLAllowPublicAccess \
+       --action lambda:InvokeFunctionUrl \
+       --principal "*" \
+       --function-url-auth-type NONE \
+       --region us-east-1
+
+     # 2) allow the underlying function invoke *via* that URL (the post-Oct-2025 requirement)
+     aws lambda add-permission --function-name cadence-draft \
+       --statement-id UrlPolicyInvokeFunction \
+       --action lambda:InvokeFunction \
+       --principal "*" \
+       --invoked-via-function-url \
+       --region us-east-1
+     ```
 
 **3. Wire the front end.** In [`web/index.html`](web/index.html), paste your Function URL into the `FUNCTION_URL` constant near the top.
 

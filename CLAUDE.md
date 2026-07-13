@@ -41,6 +41,12 @@ Browser (static index.html, React via CDN)  →  Lambda (Function URL, CORS)  �
 - **IAM:** the Lambda role needs `bedrock:InvokeModel` (inline policy, Resource `*` is fine here).
 - **Function URL** is Auth type **NONE** (public) + CORS (origin `*`, headers `content-type`,
   methods `POST`). Needed so the browser can call it directly. Delete/throttle after the challenge.
+- **RESOLVED — Function URL needs TWO permissions (post-Oct-2025).** A public Function URL returned
+  `403 Forbidden` to every request despite a correct auth-NONE config and a `lambda:InvokeFunctionUrl`
+  statement. Function URLs created after **October 2025** also require a second resource-based
+  permission, `lambda:InvokeFunction` scoped with `--invoked-via-function-url`. Fix:
+  `aws lambda add-permission --function-name cadence-draft --statement-id UrlPolicyInvokeFunction --action lambda:InvokeFunction --principal "*" --invoked-via-function-url --region us-east-1`.
+  (Not a new-account activation hold, which was the initial wrong guess — it was purely the missing permission.)
 - **Model access** must be enabled in the Bedrock console first (Model access → Amazon Nova Lite).
 - If Bedrock errors with *"on-demand throughput isn't supported… use an inference profile"*,
   switch `MODEL_ID` in the Lambda to `us.amazon.nova-lite-v1:0` and redeploy.
@@ -49,13 +55,14 @@ Browser (static index.html, React via CDN)  →  Lambda (Function URL, CORS)  �
 
 ## Status / next steps
 
-- [ ] Enable Nova Lite model access in Bedrock (us-east-1)
-- [ ] Create Lambda, set 30s timeout, add IAM policy, create Function URL
-- [ ] Paste Function URL into `web/index.html`
-- [ ] Deploy `web/index.html` on Amplify → get live URL
-- [ ] Put the live Amplify URL into `README.md` (placeholder line near the top)
+- [x] Enable Nova Lite model access in Bedrock (us-east-1) — auto-provisioned on first invoke
+- [x] Create Lambda, set 30s timeout, add IAM policy, create Function URL
+- [x] Grant both Function URL permissions (`InvokeFunctionUrl` + `InvokeFunction`) — see gotcha above
+- [x] Paste Function URL into `web/index.html`
+- [x] Deploy `web/index.html` on Amplify → **live at https://staging.d35qwhkzb8tnew.amplifyapp.com**
+- [x] Put the live Amplify URL into `README.md`
+- [x] Add a personal "why I built it" line to the README
 - [ ] Submit per the challenge Terms (Builder Center post with live URL + write-up — confirm exact steps)
-- [ ] Optional: add a personal "why I built it" line to the README
 
 ## Conventions
 
